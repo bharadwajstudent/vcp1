@@ -1,0 +1,167 @@
+Build a responsive web app named “Vitacure Partner” with two roles:
+1) Caretaker
+2) Doctor/Hospital
+
+Design:
+- Take visual inspiration from the Vitacure website: clean, medical, professional.
+- Palette: White (#FFFFFF) background, Green primary (#28a745), Soft Gray sections (#f5f5f5), Dark Gray text (#333333).
+- Rounded corners, soft shadows, generous spacing, mobile-first.
+- Use Tailwind + shadcn/ui. Include light animations and hover states.
+
+Tech Stack (MVP but production-friendly):
+- Next.js (App Router) + TypeScript
+- Tailwind CSS + shadcn/ui components
+- Prisma + SQLite (local) for quick dev; easy to swap to Postgres later
+- Realtime: WebSockets via Socket.IO on Next.js Route Handlers
+- State/query: React Query (TanStack) + optimistic updates
+- Auth: NextAuth with email/password (credentials) and role-based access (Caretaker vs Doctor)
+- Form validation: Zod + react-hook-form
+- Notifications: Toasts + in-app bell panel with real-time push via sockets
+- Accessibility (a11y), keyboard navigation, and ARIA where relevant
+
+Core Concept (Realtime flows):
+- “Requests” (patient care requests) are created by Vitacure ops or via a public API stub. Caretakers see them instantly and can Accept/Reject in realtime.
+- “Referrals” are created by Doctors/Hospitals and instantly visible to Vitacure ops (admin stub) and reflected in the Doctor’s history.
+- Both have simple status pipelines with live updates and an activity feed.
+
+Pages & Features:
+
+Public:
+- / (Landing): Basic info + Login/Register (role select). Vitacure logo in navbar.
+
+Auth:
+- NextAuth with roles (caretaker, doctor). After login, redirect to role dashboard.
+
+Caretaker Experience:
+- /caretaker/dashboard:
+  - Header: Availability Toggle (large, sticky). States: Available / Unavailable (with optional auto-timeout).
+  - “Live Requests” stream (cards). Show patient need, location area (text), requested time, budget (optional).
+  - Accept/Reject buttons; optimistic UI; broadcast via socket to all subscribers.
+  - Mini KPI cards: Today’s requests, Accepted, In-progress, Completed, Earnings.
+  - Realtime Activity Feed (left/right column).
+- /caretaker/requests:
+  - Filters: status (New, Accepted, In-Progress, Completed, Cancelled), date range.
+  - Card list on mobile; table on desktop. Inline actions.
+- /caretaker/history:
+  - Completed services with date, duration, rating (if any).
+- /caretaker/payments:
+  - Payout summary, upcoming payout, simple transactions table.
+- /caretaker/profile:
+  - Name, phone, service types (checkboxes), experience, address (text), upload ID/verification docs.
+  - Save with validation + success toast.
+
+Doctor/Hospital Experience:
+- /doctor/dashboard:
+  - “Create Referral” primary CTA (modal + form).
+  - “My Referrals” list with statuses (Submitted, In Review, Assigned, Completed).
+  - KPIs: Total referrals, Conversion rate, Avg time to assign.
+  - Realtime feed of status updates for that doctor’s referrals.
+- /doctor/referrals:
+  - Referral Form: patient name, age, contact (optional), service needed (select), notes.
+  - Referral History: cards on mobile; table on desktop; live status updates.
+- /doctor/marketing:
+  - Upload logo, banners; short blurb (About), services offered, location links.
+  - Preview card that Vitacure can surface in main app (stub).
+- /doctor/profile:
+  - Doctor/hospital name, contact, address, website, specialization; save with validation.
+
+Common (Both Roles):
+- Top Navbar: Vitacure logo, role chip, notifications bell (realtime), profile avatar, logout.
+- Side Drawer Notifications Panel: new requests/referrals pushed in realtime.
+- Settings: change password, update contact.
+- Skeleton loaders, optimistic updates, error boundaries.
+
+Admin (stubbed but useful for demo—hidden link /admin):
+- /admin/overview:
+  - Live map placeholder (static) or list by city/area.
+  - Incoming Requests stream + assignment action (assign to caretaker).
+  - Incoming Referrals stream + link to details.
+- /admin/marketing-queue:
+  - Pending marketing uploads for approval (approve/reject).
+- /admin/analytics:
+  - Caretaker response rate, referral conversion, regional demand (static charts with mock data).
+
+Realtime Details:
+- Use Socket.IO with a server in /app/api/socket/route.ts plus a SocketProvider client.
+- Broadcast channels:
+  - requests:new, requests:update
+  - referrals:new, referrals:update
+  - availability:update
+  - notifications:new
+- On any create/update (Prisma mutation), emit to relevant channel. Components subscribe and update via React Query invalidate + socket patch for smooth UX.
+
+Database Schema (Prisma—SQLite for dev):
+- User { id, email, passwordHash, role: 'caretaker' | 'doctor', name, phone, createdAt }
+- CaretakerProfile { id, userId(FK), services: string[], experienceYears: int, address, docsUrl?, availability: boolean, updatedAt }
+- DoctorProfile { id, userId(FK), hospitalName, specialization?, address, website?, logoUrl?, banners: string[] }
+- Request { id, title, details, area, scheduledAt, budget?, status: 'NEW'|'ACCEPTED'|'IN_PROGRESS'|'COMPLETED'|'CANCELLED', caretakerId?, createdAt, updatedAt }
+- Referral { id, doctorId(FK->User), patientName, patientAge?, contact?, serviceNeeded, notes?, status: 'SUBMITTED'|'IN_REVIEW'|'ASSIGNED'|'COMPLETED'|'CANCELLED', createdAt, updatedAt }
+- Payment { id, caretakerId(FK->User), amount, periodStart, periodEnd, status: 'PENDING'|'PAID', createdAt }
+- Notification { id, userId(FK), type, title, body, read: boolean, createdAt }
+- MarketingAsset { id, doctorId(FK->User), type: 'logo'|'banner'|'blurb', url?, text?, status: 'PENDING'|'APPROVED'|'REJECTED', createdAt }
+
+API Endpoints (Next.js Route Handlers):
+- /api/auth/* (NextAuth)
+- /api/caretaker/toggle-availability (PATCH)
+- /api/requests (GET POST), /api/requests/:id (PATCH) // Accept/Reject/Status transitions
+- /api/referrals (GET POST), /api/referrals/:id (PATCH)
+- /api/payments (GET)
+- /api/notifications (GET PATCH mark-read)
+- /api/marketing (GET POST PATCH) // approve (admin stub)
+- Emission on each mutation to corresponding socket channel.
+
+UI Components (shadcn/ui + Tailwind):
+- Navbar, Sidebar (collapsible on mobile), Card, Button variants (primary #28a745), Badge (status), Tabs, Table, Dialog/Drawer, Toast, Switch (availability toggle), Skeleton loaders.
+- Status chips with clear colors (do not override palette; use Tailwind semantic tints).
+- Empty states with friendly text + “Create/Refresh” actions.
+
+UX Optimizations:
+- Optimistic Accept/Reject for requests with rollback on error.
+- Debounced search/filter on lists.
+- Persisted filters via URL params.
+- Accessible forms (labels, helper text, error messages).
+- Global error boundary + retry button.
+
+Seed & Demo:
+- Seed script to create:
+  - 1 caretaker user (avail ON by default).
+  - 1 doctor user with hospital profile + 1-2 banners.
+  - 5 sample Requests in “NEW”.
+  - 3 sample Referrals across statuses.
+  - 2 Payments.
+- Add a “Simulate” button in /admin to push fake NEW requests/referrals every 30s (for demo).
+- Add “Test Notifications” button to trigger a toast and a bell counter increment.
+
+Project Structure:
+- app/(public)/… (landing, auth)
+- app/(caretaker)/caretaker/[dashboard|requests|history|payments|profile]
+- app/(doctor)/doctor/[dashboard|referrals|marketing|profile]
+- app/(admin)/admin/[overview|marketing-queue|analytics] (optional/stub)
+- app/api/[...routes]
+- components/ui/* (shared UI)
+- lib/[prisma, auth, socket, validators]
+- hooks/[useSocket, useNotifications]
+- styles/globals.css (Tailwind + CSS vars with palette)
+
+Branding Details:
+- Buttons: primary (#28a745), subtle shadow, rounded-2xl, medium radius.
+- Cards: rounded-2xl, soft shadow, section headers with #333 text.
+- Section containers: #f5f5f5 background with padding and gap.
+- Use system fonts, medium line-height, generous whitespace.
+
+Build & Run:
+- Provide full code with:
+  - package.json scripts: dev, build, seed, prisma operations
+  - .env.example with NEXTAUTH_SECRET, DATABASE_URL (sqlite), NEXTAUTH_URL
+- After “npm install” and “npm run dev”, the app should run locally with seeded users:
+  - Caretaker login: caretaker@vitacure.test / password: password
+  - Doctor login: doctor@vitacure.test / password: password
+
+Acceptance Criteria:
+- Toggling caretaker availability updates everywhere in realtime.
+- New Requests appear on caretaker dashboard without refresh; Accept/Reject syncs instantly.
+- Creating a Referral on doctor side shows up in history immediately; status updates stream live.
+- Notifications bell increments in realtime for relevant events.
+- Mobile layouts look clean and usable.
+
+Keep the code simple, readable, and well-commented. Optimize for a smooth demo with minimal configuration, and ensure all realtime events work end-to-end locally.

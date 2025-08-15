@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitacure Partner - Healthcare Management Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/heroicons@2.0.18/24/outline/index.js" type="module"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9f4',
+                            100: '#dcf2e5',
+                            500: '#28a745',
+                            600: '#23963f',
+                            700: '#1e7e34',
+                        },
+                        gray: {
+                            50: '#f9fafb',
+                            100: '#f5f5f5',
+                            300: '#d1d5db',
+                            600: '#4b5563',
+                            700: '#374151',
+                            900: '#333333',
+                        }
+                    },
+                    animation: {
+                        'pulse-green': 'pulse-green 2s infinite',
+                        'slide-in': 'slide-in 0.3s ease-out',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+        }
+        @keyframes slide-in {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .notification-dot {
+            animation: pulse-green 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-900 antialiased">
+    <!-- @COMPONENT: App Shell with Navigation -->
+    <div id="app" class="min-h-screen bg-gray-50">
+        <!-- Navigation Header -->
+        <!-- @COMPONENT: TopNavigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <!-- Logo -->
+                        <div class="flex-shrink-0 flex items-center">
+                            <div class="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-bold text-lg">V</span>
+                            </div>
+                            <span class="ml-2 text-xl font-semibold text-gray-900">Vitacure Partner</span>
+                        </div>
+                        
+                        <!-- Role Badge -->
+                        <div class="ml-6 hidden sm:block">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary-100 text-primary-700" data-bind="user.role">
+                                👩‍⚕️ Caretaker
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <!-- Notifications -->
+                        <button class="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-150" data-event="click:toggleNotifications">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5zm0 0V3"></path>
+                            </svg>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center notification-dot" data-bind="notifications.unreadCount">3</span>
+                        </button>
+
+                        <!-- Profile Avatar -->
+                        <button class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors duration-150" data-event="click:toggleProfileMenu">
+                            <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center">
+                                <span class="text-white text-sm font-medium" data-bind="user.initials">JS</span>
+                            </div>
+                            <span class="hidden sm:block text-sm font-medium text-gray-700" data-bind="user.name">Jane Smith</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: TopNavigation -->
+
+        <div class="flex">
+            <!-- Sidebar Navigation -->
+            <!-- @COMPONENT: SidebarNavigation -->
+            <aside class="hidden lg:flex lg:flex-shrink-0">
+                <div class="flex flex-col w-64 bg-white border-r border-gray-200 pt-5 pb-4">
+                    <div class="flex-1 flex flex-col min-h-0">
+                        <nav class="flex-1 px-4 space-y-1">
+                            <a href="/caretaker/dashboard" class="bg-primary-50 text-primary-700 border-r-4 border-primary-500 group flex items-center px-3 py-2 text-sm font-medium rounded-l-lg">
+                                <svg class="text-primary-500 mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Dashboard
+                            </a>
+                            <a href="/caretaker/requests" class="text-gray-700 hover:text-gray-900 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150">
+                                <svg class="text-gray-400 group-hover:text-gray-500 mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                </svg>
+                                Requests
+                            </a>
+                            <a href="/caretaker/history" class="text-gray-700 hover:text-gray-900 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150">
+                                <svg class="text-gray-400 group-hover:text-gray-500 mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                History
+                            </a>
+                            <a href="/caretaker/payments" class="text-gray-700 hover:text-gray-900 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150">
+                                <svg class="text-gray-400 group-hover:text-gray-500 mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                                Payments
+                            </a>
+                            <a href="/caretaker/profile" class="text-gray-700 hover:text-gray-900 hover:bg-gray-50 group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150">
+                                <svg class="text-gray-400 group-hover:text-gray-500 mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                Profile
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: SidebarNavigation -->
+
+            <!-- Main Content Area -->
+            <main class="flex-1 min-w-0">
+                <!-- @COMPONENT: CaretakerDashboard -->
+                <div class="p-4 lg:p-8">
+                    <!-- Availability Toggle Header -->
+                    <!-- @COMPONENT: AvailabilityToggle -->
+                    <div class="mb-8">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-2xl font-bold text-gray-900">Welcome back, Jane!</h1>
+                                    <p class="text-gray-600 mt-1">Manage your availability and view incoming requests</p>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-right">
+                                        <div class="text-sm font-medium text-gray-900" data-bind="availability.status">Available</div>
+                                        <div class="text-xs text-gray-500">Online for 2h 15m</div>
+                                    </div>
+                                    <!-- Availability Toggle Switch -->
+                                    <button class="relative inline-flex h-8 w-14 items-center rounded-full bg-primary-500 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:toggleAvailability" data-bind="availability.enabled">
+                                        <span class="translate-x-7 inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AvailabilityToggle -->
+
+                    <!-- KPI Cards -->
+                    <!-- @COMPONENT: KPICards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- @MAP: kpiMetrics.map(metric => ( -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 4h.01M9 12h.01M9 16h.01M13 8h3m-3 4h3m-3 4h3"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Today's Requests</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="metrics.todayRequests">8</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Accepted</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="metrics.acceptedRequests">5</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">In Progress</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="metrics.inProgressRequests">2</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                                        <span class="text-yellow-600 font-bold text-lg">$</span>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Today's Earnings</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="metrics.todayEarnings">$247</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                    <!-- @END_COMPONENT: KPICards -->
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Live Requests Stream -->
+                        <!-- @COMPONENT: LiveRequestsStream -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
+                                <div class="px-6 py-4 border-b border-gray-100">
+                                    <div class="flex items-center justify-between">
+                                        <h2 class="text-lg font-semibold text-gray-900">Live Requests</h2>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                            <span class="text-sm text-gray-500">Live</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-6 space-y-4 max-h-96 overflow-y-auto">
+                                    <!-- @MAP: liveRequests.map(request => ( -->
+                                    <div class="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow duration-200 animate-slide-in" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">NEW</span>
+                                                <span class="text-sm text-gray-500">2 min ago</span>
+                                            </div>
+                                            <span class="text-lg font-semibold text-green-600" data-bind="request.budget">$45/hr</span>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2" data-bind="request.title">Post-surgery home care assistance</h3>
+                                        <p class="text-sm text-gray-600 mb-3" data-bind="request.description">Patient needs help with daily activities following knee surgery. Light housekeeping and meal prep required.</p>
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    </svg>
+                                                    <span data-bind="request.location">Downtown, 2.3 mi</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                    </svg>
+                                                    <span data-bind="request.scheduledTime">Today, 3:00 PM</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex space-x-3">
+                                            <button class="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:acceptRequest" data-implementation="Should show loading state and optimistic update">
+                                                Accept
+                                            </button>
+                                            <button class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2" data-event="click:rejectRequest">
+                                                Decline
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow duration-200" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">NEW</span>
+                                                <span class="text-sm text-gray-500">5 min ago</span>
+                                            </div>
+                                            <span class="text-lg font-semibold text-green-600">$38/hr</span>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2">Elderly companionship and medication reminders</h3>
+                                        <p class="text-sm text-gray-600 mb-3">Seeking caring companion for 85-year-old gentleman. Light conversation, medication reminders, and assistance with meals.</p>
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    </svg>
+                                                    <span>Westside, 4.1 mi</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                    </svg>
+                                                    <span>Tomorrow, 10:00 AM</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex space-x-3">
+                                            <button class="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:acceptRequest">
+                                                Accept
+                                            </button>
+                                            <button class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2" data-event="click:rejectRequest">
+                                                Decline
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow duration-200" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">NEW</span>
+                                                <span class="text-sm text-gray-500">8 min ago</span>
+                                            </div>
+                                            <span class="text-lg font-semibold text-green-600">$52/hr</span>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2">Physical therapy support</h3>
+                                        <p class="text-sm text-gray-600 mb-3">Assist patient with prescribed exercises and mobility routines. Previous experience with PT assistance preferred.</p>
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    </svg>
+                                                    <span>Eastside, 3.7 mi</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                    </svg>
+                                                    <span>Today, 6:00 PM</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex space-x-3">
+                                            <button class="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:acceptRequest">
+                                                Accept
+                                            </button>
+                                            <button class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2" data-event="click:rejectRequest">
+                                                Decline
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: LiveRequestsStream -->
+
+                        <!-- Activity Feed -->
+                        <!-- @COMPONENT: ActivityFeed -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
+                                <div class="px-6 py-4 border-b border-gray-100">
+                                    <h2 class="text-lg font-semibold text-gray-900">Recent Activity</h2>
+                                </div>
+                                <div class="p-6 space-y-4 max-h-96 overflow-y-auto">
+                                    <!-- @MAP: activities.map(activity => ( -->
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900" data-bind="activity.title">Request completed</p>
+                                            <p class="text-sm text-gray-500" data-bind="activity.description">Elderly care - Mrs. Johnson</p>
+                                            <p class="text-xs text-gray-400 mt-1" data-bind="activity.timestamp">2 hours ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Payment received</p>
+                                            <p class="text-sm text-gray-500">$127.50 for home care service</p>
+                                            <p class="text-xs text-gray-400 mt-1">3 hours ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">New request available</p>
+                                            <p class="text-sm text-gray-500">Physical therapy assistance needed</p>
+                                            <p class="text-xs text-gray-400 mt-1">4 hours ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Profile updated</p>
+                                            <p class="text-sm text-gray-500">Added new certification</p>
+                                            <p class="text-xs text-gray-400 mt-1">1 day ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Request declined</p>
+                                            <p class="text-sm text-gray-500">Schedule conflict</p>
+                                            <p class="text-xs text-gray-400 mt-1">1 day ago</p>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: ActivityFeed -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CaretakerDashboard -->
+            </main>
+        </div>
+
+        <!-- Doctor Dashboard (Hidden by default, shown when role is doctor) -->
+        <!-- @COMPONENT: DoctorDashboard [hidden by default] -->
+        <div id="doctorDashboard" class="hidden">
+            <main class="flex-1 min-w-0">
+                <div class="p-4 lg:p-8">
+                    <!-- Doctor Dashboard Header -->
+                    <div class="mb-8">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-2xl font-bold text-gray-900">Dr. Michael Chen</h1>
+                                    <p class="text-gray-600 mt-1">City General Hospital - Orthopedic Surgery</p>
+                                </div>
+                                <button class="bg-primary-500 hover:bg-primary-600 text-white font-medium py-3 px-6 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:createReferral">
+                                    + Create Referral
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doctor KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 4h.01M9 12h.01M9 16h.01M13 8h3m-3 4h3m-3 4h3"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Total Referrals</p>
+                                    <p class="text-2xl font-bold text-gray-900">156</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Conversion Rate</p>
+                                    <p class="text-2xl font-bold text-gray-900">94%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600">Avg Assignment Time</p>
+                                    <p class="text-2xl font-bold text-gray-900">2.4h</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Recent Referrals -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
+                                <div class="px-6 py-4 border-b border-gray-100">
+                                    <h2 class="text-lg font-semibold text-gray-900">My Referrals</h2>
+                                </div>
+                                <div class="p-6 space-y-4 max-h-96 overflow-y-auto">
+                                    <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">ASSIGNED</span>
+                                                <span class="text-sm text-gray-500">Today</span>
+                                            </div>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2">Post-operative knee care - Margaret Wilson</h3>
+                                        <p class="text-sm text-gray-600 mb-3">85-year-old patient needs assistance with daily activities following knee replacement surgery.</p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="text-sm text-gray-500">
+                                                Service: Physical Therapy Support
+                                            </div>
+                                            <button class="text-primary-600 hover:text-primary-700 text-sm font-medium">View Details</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">IN REVIEW</span>
+                                                <span class="text-sm text-gray-500">Yesterday</span>
+                                            </div>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2">Diabetes management support - Robert Kim</h3>
+                                        <p class="text-sm text-gray-600 mb-3">Patient requires assistance with medication management and blood sugar monitoring.</p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="text-sm text-gray-500">
+                                                Service: Medication Management
+                                            </div>
+                                            <button class="text-primary-600 hover:text-primary-700 text-sm font-medium">View Details</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">SUBMITTED</span>
+                                                <span class="text-sm text-gray-500">2 days ago</span>
+                                            </div>
+                                        </div>
+                                        <h3 class="font-medium text-gray-900 mb-2">Recovery companion - Sarah Martinez</h3>
+                                        <p class="text-sm text-gray-600 mb-3">Patient needs emotional support and light assistance during cancer treatment recovery.</p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="text-sm text-gray-500">
+                                                Service: Companion Care
+                                            </div>
+                                            <button class="text-primary-600 hover:text-primary-700 text-sm font-medium">View Details</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor Activity Feed -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
+                                <div class="px-6 py-4 border-b border-gray-100">
+                                    <h2 class="text-lg font-semibold text-gray-900">Status Updates</h2>
+                                </div>
+                                <div class="p-6 space-y-4 max-h-96 overflow-y-auto">
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Caretaker assigned</p>
+                                            <p class="text-sm text-gray-500">Margaret Wilson referral</p>
+                                            <p class="text-xs text-gray-400 mt-1">30 min ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 4h.01M9 12h.01M9 16h.01M13 8h3m-3 4h3m-3 4h3"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Referral submitted</p>
+                                            <p class="text-sm text-gray-500">Sarah Martinez companion care</p>
+                                            <p class="text-xs text-gray-400 mt-1">2 days ago</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-3" data-mock="true">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">Service completed</p>
+                                            <p class="text-sm text-gray-500">John Thompson physical therapy</p>
+                                            <p class="text-xs text-gray-400 mt-1">3 days ago</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        <!-- @END_COMPONENT: DoctorDashboard -->
+
+        <!-- Notifications Panel (Drawer) -->
+        <!-- @COMPONENT: NotificationsPanel [hidden by default] -->
+        <div id="notificationsPanel" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black bg-opacity-25" data-event="click:closeNotifications"></div>
+            <div class="absolute right-0 top-0 h-full w-96 bg-white shadow-xl">
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeNotifications">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4 overflow-y-auto h-full">
+                    <!-- @MAP: notifications.map(notification => ( -->
+                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg" data-mock="true">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-blue-900" data-bind="notification.title">New request available</h4>
+                                <p class="text-sm text-blue-700 mt-1" data-bind="notification.message">A new home care request has been posted in your area.</p>
+                                <p class="text-xs text-blue-600 mt-2" data-bind="notification.time">5 minutes ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-green-50 border border-green-200 rounded-lg" data-mock="true">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-green-900">Request accepted</h4>
+                                <p class="text-sm text-green-700 mt-1">Your acceptance for Mrs. Johnson's care has been confirmed.</p>
+                                <p class="text-xs text-green-600 mt-2">1 hour ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg" data-mock="true">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-yellow-900">Payment processed</h4>
+                                <p class="text-sm text-yellow-700 mt-1">Your payment of $127.50 has been processed and will arrive in 2-3 business days.</p>
+                                <p class="text-xs text-yellow-600 mt-2">2 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: NotificationsPanel -->
+
+        <!-- Create Referral Modal (Doctor) -->
+        <!-- @COMPONENT: CreateReferralModal [hidden by default] -->
+        <div id="createReferralModal" class="fixed inset-0 z-50 hidden">
+            <div class="flex items-center justify-center min-h-screen px-4">
+                <div class="absolute inset-0 bg-black bg-opacity-25" data-event="click:closeModal"></div>
+                <div class="relative bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+                    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Create New Referral</h3>
+                        <button class="text-gray-400 hover:text-gray-600" data-event="click:closeModal">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form class="p-6 space-y-6" data-event="submit:createReferral">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Patient Name *</label>
+                                <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-150" placeholder="Enter patient name" required data-bind="referral.patientName">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Patient Age</label>
+                                <input type="number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-150" placeholder="Age" data-bind="referral.patientAge">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Contact Information</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-150" placeholder="Phone number or email (optional)" data-bind="referral.contact">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Service Needed *</label>
+                            <select class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-150" required data-bind="referral.serviceType">
+                                <option value="">Select service type</option>
+                                <option value="companion-care">Companion Care</option>
+                                <option value="physical-therapy">Physical Therapy Support</option>
+                                <option value="medication-management">Medication Management</option>
+                                <option value="post-surgical-care">Post-Surgical Care</option>
+                                <option value="elderly-care">Elderly Care</option>
+                                <option value="rehabilitation">Rehabilitation Support</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
+                            <textarea rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-150" placeholder="Provide any additional information about the patient's needs..." data-bind="referral.notes"></textarea>
+                        </div>
+
+                        <div class="flex justify-end space-x-4 pt-4">
+                            <button type="button" class="px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors duration-150" data-event="click:closeModal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-implementation="Should validate form and show loading state">
+                                Create Referral
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CreateReferralModal -->
+    </div>
+    <!-- @END_COMPONENT: App Shell -->
+
+    <script>
+        // TODO: Implement real-time WebSocket connections, state management, and API calls
+        // TODO: Implement form validation and error handling
+        // TODO: Implement optimistic UI updates for request acceptance/rejection
+        // TODO: Implement actual authentication and role-based routing
+        
+        (() => {
+            // Simple demo interactions - replace with real implementation
+            let isAvailable = true;
+            let notificationCount = 3;
+
+            // Availability toggle
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('[data-event*="toggleAvailability"]')) {
+                    e.preventDefault();
+                    isAvailable = !isAvailable;
+                    const toggle = e.target.closest('button');
+                    const span = toggle.querySelector('span');
+                    const statusText = document.querySelector('[data-bind="availability.status"]');
+                    
+                    if (isAvailable) {
+                        toggle.classList.add('bg-primary-500');
+                        toggle.classList.remove('bg-gray-300');
+                        span.classList.add('translate-x-7');
+                        span.classList.remove('translate-x-1');
+                        statusText.textContent = 'Available';
+                    } else {
+                        toggle.classList.remove('bg-primary-500');
+                        toggle.classList.add('bg-gray-300');
+                        span.classList.remove('translate-x-7');
+                        span.classList.add('translate-x-1');
+                        statusText.textContent = 'Unavailable';
+                    }
+                }
+
+                // Notification panel toggle
+                if (e.target.closest('[data-event*="toggleNotifications"]')) {
+                    e.preventDefault();
+                    const panel = document.getElementById('notificationsPanel');
+                    panel.classList.toggle('hidden');
+                }
+
+                // Close notification panel
+                if (e.target.closest('[data-event*="closeNotifications"]')) {
+                    e.preventDefault();
+                    document.getElementById('notificationsPanel').classList.add('hidden');
+                }
+
+                // Create referral modal
+                if (e.target.closest('[data-event*="createReferral"]')) {
+                    e.preventDefault();
+                    document.getElementById('createReferralModal').classList.remove('hidden');
+                }
+
+                // Close modal
+                if (e.target.closest('[data-event*="closeModal"]')) {
+                    e.preventDefault();
+                    document.getElementById('createReferralModal').classList.add('hidden');
+                }
+
+                // Optimistic request handling
+                if (e.target.closest('[data-event*="acceptRequest"]')) {
+                    e.preventDefault();
+                    const card = e.target.closest('.border');
+                    const button = e.target;
+                    
+                    // Show loading state
+                    button.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Accepting...';
+                    button.disabled = true;
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        card.style.transform = 'translateX(100%)';
+                        card.style.opacity = '0';
+                        setTimeout(() => card.remove(), 300);
+                    }, 1000);
+                }
+
+                if (e.target.closest('[data-event*="rejectRequest"]')) {
+                    e.preventDefault();
+                    const card = e.target.closest('.border');
+                    card.style.transform = 'translateX(-100%)';
+                    card.style.opacity = '0';
+                    setTimeout(() => card.remove(), 300);
+                }
+            });
+
+            // Form submission handling
+            document.addEventListener('submit', (e) => {
+                if (e.target.closest('[data-event*="createReferral"]')) {
+                    e.preventDefault();
+                    const submitButton = e.target.querySelector('button[type="submit"]');
+                    
+                    // Show loading state
+                    submitButton.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Creating...';
+                    submitButton.disabled = true;
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        document.getElementById('createReferralModal').classList.add('hidden');
+                        // Reset form and button
+                        e.target.reset();
+                        submitButton.innerHTML = 'Create Referral';
+                        submitButton.disabled = false;
+                        
+                        // Show success toast (would be implemented with proper toast system)
+                        console.log('Referral created successfully');
+                    }, 2000);
+                }
+            });
+
+            // Simulate real-time updates every 30 seconds
+            setInterval(() => {
+                // Add animation to new request cards
+                const newCards = document.querySelectorAll('.animate-slide-in');
+                newCards.forEach(card => {
+                    card.classList.remove('animate-slide-in');
+                    setTimeout(() => card.classList.add('animate-slide-in'), 100);
+                });
+                
+                // Update notification count occasionally
+                if (Math.random() > 0.7) {
+                    notificationCount++;
+                    const notificationBadge = document.querySelector('.notification-dot');
+                    if (notificationBadge) {
+                        notificationBadge.textContent = notificationCount;
+                    }
+                }
+            }, 30000);
+        })();
+    </script>
+</body>
+</html>
